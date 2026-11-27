@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .billing-page {
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .billing-title {
+        color: #17643b;
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .billing-description {
+        color: #718078;
+        margin-bottom: 25px;
+    }
+
+    .billing-card {
+        background: white;
+        padding: 25px;
+        margin-bottom: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        border: 1px solid #edf2ed;
+    }
+
+    .billing-card h3 {
+        color: #17643b;
+        font-size: 21px;
+        margin-bottom: 22px;
+    }
+
+    .billing-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 18px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: #405348;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #cbd8ce;
+        border-radius: 8px;
+        background: white;
+        font-size: 15px;
+    }
+
+    .add-button,
+    .generate-button {
+        background: #176b45;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .add-button:hover,
+    .generate-button:hover {
+        background: #104d31;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+
+    .billing-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .billing-table th {
+        background: #17643b;
+        color: white;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .billing-table td {
+        padding: 14px;
+        text-align: center;
+        border-bottom: 1px solid #e8eee9;
+    }
+
+    .billing-table tbody tr:hover {
+        background: #f4faf5;
+    }
+
+    .empty-message {
+        color: #829087;
+        padding: 25px !important;
+    }
+
+    .remove-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .remove-btn:hover {
+        background: #a71d2a;
+    }
+
+    .total-section {
+        background: #e9f6ed;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .total-label {
+        color: #405348;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .total-amount {
+        color: #17643b;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .generate-section {
+        margin-top: 22px;
+        text-align: right;
+    }
+
+    .generate-button {
+        padding: 14px 30px;
+        font-size: 16px;
+    }
+
+    .billing-message {
+        background: #e1f5e7;
+        color: #17643b;
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+        .billing-title {
+            font-size: 24px;
+        }
+
+        .billing-card {
+            padding: 17px;
+        }
+
+        .billing-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-group {
+            width: 100%;
+        }
+
+        .add-button {
+            width: 100%;
+        }
+
+        .total-section {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .generate-button {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<div class="billing-page">
+
+    <h1 class="billing-title">🌿 Sales Billing System</h1>
+
+    <p class="billing-description">
+        Create customer bills, add grocery products and calculate payments easily.
+    </p>
+
+
+    <!-- Flash Messages -->
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="billing-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Product Selection -->
+
+    <div class="billing-card">
+
+        <h3>🛒 Create New Bill</h3>
+
+        <div class="billing-form">
+
+            <div class="form-group">
+
+                <label for="product">Select Product</label>
+
+                <select id="product">
+
+                    <option value="">Choose a product</option>
+
+                    {% for product in products %}
+
+                        {% if product.stock_qty > 0 %}
+
+                            <option
+                                value="{{ product.product_id }}"
+                                data-name="{{ product.name }}"
+                                data-price="{{ product.unit_price }}"
+                                data-stock="{{ product.stock_qty }}"
+                            >
+                                {{ product.name }} - ₹{{ product.unit_price }}
+                                (Stock: {{ product.stock_qty }})
+                            </option>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="quantity">Quantity</label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    min="1"
+                    value="1"
+                >
+
+            </div>
+
+
+            <button
+                type="button"
+                class="add-button"
+                onclick="addProduct()"
+            >
+                ➕ Add Product
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bill Details -->
+
+    <div class="billing-card">
+
+        <h3>🧾 Bill Details</h3>
+
+        <div class="table-container">
+
+            <table class="billing-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="bill-items">
+
+                    <tr id="empty-row">
+                        <td colspan="5" class="empty-message">
+                            No products added yet. Select a product to begin.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Total Amount -->
+
+        <div class="total-section">
+
+            <span class="total-label">💰 Total Amount</span>
+
+            <span class="total-amount">
+                ₹<span id="total">0.00</span>
+            </span>
+
+        </div>
+
+
+        <!-- Generate Bill -->
+
+        <div class="generate-section">
+
+            <form method="POST" id="bill-form">
+
+                <input
+                    type="hidden"
+                    name="cart_data"
+                    id="cart_data"
+                >
+
+                <button type="submit" class="generate-button">
+                    Generate Bill ✓
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    let cart = [];
+
+    function addProduct() {
+
+        const select = document.getElementById("product");
+
+        const quantityInput = document.getElementById("quantity");
+
+        const option = select.options[select.selectedIndex];
+
+        if (!option.value) {
+
+            alert("Please select a product.");
+
+            return;
+
+        }
+
+        const productId = option.value;
+
+        const name = option.dataset.name;
+
+        const price = parseFloat(option.dataset.price);
+
+        const stock = parseInt(option.dataset.stock);
+
+        const quantity = parseInt(quantityInput.value);
+
+
+        if (!Number.isInteger(quantity) || quantity < 1) {
+
+            alert("Please enter a valid quantity.");
+
+            return;
+
+        }
+
+
+        const existing = cart.find(
+            item => item.product_id === productId
+        );
+
+        const currentQuantity = existing ? existing.quantity : 0;
+
+
+        if (currentQuantity + quantity > stock) {
+
+            alert("Not enough stock available.");
+
+            return;
+
+        }
+
+
+        if (existing) {
+
+            existing.quantity += quantity;
+
+        } else {
+
+            cart.push({
+
+                product_id: productId,
+
+                name: name,
+
+                price: price,
+
+                quantity: quantity
+
+            });
+
+        }
+
+
+        updateBill();
+
+        select.value = "";
+
+        quantityInput.value = 1;
+
+    }
+
+
+    function updateBill() {
+
+        const tbody = document.getElementById("bill-items");
+
+        tbody.innerHTML = "";
+
+        let total = 0;
+
+
+        if (cart.length === 0) {
+
+            const emptyRow = document.createElement("tr");
+
+            emptyRow.innerHTML = `
+                <td colspan="5" class="empty-message">
+                    No products added yet. Select a product to begin.
+                </td>
+            `;
+
+            tbody.appendChild(emptyRow);
+
+        }
+
+
+        cart.forEach((item, index) => {
+
+            const subtotal = item.price * item.quantity;
+
+            total += subtotal;
+
+            const row = document.createElement("tr");
+
+
+            [
+                item.name,
+                "₹" + item.price.toFixed(2),
+                item.quantity,
+                "₹" + subtotal.toFixed(2)
+
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+
+            const actionCell = document.createElement("td");
+
+            const removeButton = document.createElement("button");
+
+            removeButton.textContent = "Remove";
+
+            removeButton.className = "remove-btn";
+
+            removeButton.onclick = function() {
+
+                cart.splice(index, 1);
+
+                updateBill();
+
+            };
+
+
+            actionCell.appendChild(removeButton);
+
+            row.appendChild(actionCell);
+
+            tbody.appendChild(row);
+
+        });
+
+
+        document.getElementById("total").textContent =
+            total.toFixed(2);
+
+
+        document.getElementById("cart_data").value =
+            JSON.stringify(cart);
+
+    }
+
+
+    document.getElementById("bill-form").addEventListener(
+
+        "submit",
+
+        function(event) {
+
+            if (cart.length === 0) {
+
+                event.preventDefault();
+
+                alert("Please add at least one product.");
+
+            }
+
+        }
+
+    );
+
+</script>
+
+{% endblock %}

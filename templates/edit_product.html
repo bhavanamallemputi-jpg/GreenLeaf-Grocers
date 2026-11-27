@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .edit-page {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        color: #237a3b;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .page-heading p {
+        color: #718078;
+        margin: 0;
+    }
+
+    .edit-card {
+        background: white;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #344b3b;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d5e2d7;
+        border-radius: 7px;
+        font-size: 15px;
+        box-sizing: border-box;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .form-group input:focus {
+        border-color: #237a3b;
+        box-shadow: 0 0 0 3px rgba(35, 122, 59, 0.1);
+    }
+
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .update-button {
+        background: #237a3b;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .update-button:hover {
+        background: #185b2b;
+    }
+
+    .cancel-button {
+        background: #edf2ee;
+        color: #344b3b;
+        padding: 12px 22px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .cancel-button:hover {
+        background: #dfe9e1;
+    }
+
+    @media (max-width: 600px) {
+        .edit-card {
+            padding: 20px;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+        }
+
+        .form-buttons button,
+        .form-buttons a {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="edit-page">
+
+    <div class="page-heading">
+        <h1>✏️ Edit Product</h1>
+        <p>Update your product details and inventory information.</p>
+    </div>
+
+    <div class="edit-card">
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ product.name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input
+                    type="text"
+                    id="category"
+                    name="category"
+                    value="{{ product.category }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="unit_price">Unit Price (₹)</label>
+                <input
+                    type="number"
+                    id="unit_price"
+                    name="unit_price"
+                    value="{{ product.unit_price }}"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="stock_qty">Stock Quantity</label>
+                <input
+                    type="number"
+                    id="stock_qty"
+                    name="stock_qty"
+                    value="{{ product.stock_qty }}"
+                    min="0"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="expiry_date">Expiry Date</label>
+                <input
+                    type="date"
+                    id="expiry_date"
+                    name="expiry_date"
+                    value="{{ product.expiry_date.isoformat() if product.expiry_date else '' }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="reorder_level">Reorder Level</label>
+                <input
+                    type="number"
+                    id="reorder_level"
+                    name="reorder_level"
+                    value="{{ product.reorder_level }}"
+                    min="0"
+                    required
+                >
+            </div>
+
+            <div class="form-buttons">
+
+                <button type="submit" class="update-button">
+                    ✓ Update Product
+                </button>
+
+                <a href="{{ url_for('products') }}" class="cancel-button">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

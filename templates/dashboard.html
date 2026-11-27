@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.dashboard-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    border-left: 5px solid #176b3a;
+    min-height: 115px;
+}
+
+.stat-card h3 {
+    color: #176b3a;
+    font-size: 17px;
+    margin: 0 0 15px;
+}
+
+.stat-card h2 {
+    color: #222222;
+    font-size: 30px;
+    margin: 0;
+}
+
+.dashboard-history {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+
+<h2>GreenLeaf Grocers Dashboard</h2>
+<p>Welcome to your Inventory and Sales Management System.</p>
+
+<div class="dashboard-grid">
+
+    <div class="stat-card">
+        <h3>📦 Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>⚠️ Low Stock Products</h3>
+        <h2>{{ low_stock_products|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>⏳ Near Expiry Products</h3>
+        <h2>{{ near_expiry_products|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>💰 Total Revenue</h3>
+        <h2>₹{{ "%.2f"|format(total_revenue|float) }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>🧾 Total Sales</h3>
+        <h2>{{ total_sales }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>📊 Average Bill Value</h3>
+        <h2>₹{{ "%.2f"|format(average_bill_value|float) }}</h2>
+    </div>
+
+</div>
+
+<div class="dashboard-history">
+    <h3>Sales History</h3>
+    <p>View all completed customer transactions.</p>
+    <a href="{{ url_for('sales_history') }}" class="btn">
+        View Sales History
+    </a>
+</div>
+
+{% endblock %}

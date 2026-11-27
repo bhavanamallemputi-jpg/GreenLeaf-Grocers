@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.reports-container { padding: 20px 0; }
+.reports-heading { margin-bottom: 25px; }
+.reports-heading h2 { color: #236b3b; }
+.reports-heading p { color: #666; }
+
+.report-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.report-card, .report-section, .chart-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+}
+
+.report-card { border-left: 5px solid #2e8b57; }
+.report-card h4 { color: #666; margin: 0 0 12px; }
+.report-card h2 { color: #236b3b; margin: 0; }
+
+.report-section h3, .chart-card h3 {
+    color: #236b3b;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+.report-table th {
+    background: #e8f5e9;
+    color: #236b3b;
+    padding: 13px;
+    text-align: left;
+}
+
+.report-table td {
+    padding: 13px;
+    border-bottom: 1px solid #eee;
+}
+
+.report-table tr:hover { background: #f8fff9; }
+
+.download-btn {
+    display: inline-block;
+    background: #2e8b57;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+    margin-bottom: 20px;
+}
+
+.download-btn:hover { background: #236b3b; color: white; }
+
+.no-data {
+    text-align: center;
+    color: #777;
+    padding: 25px;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+@media (max-width: 600px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .chart-container { height: 250px; }
+}
+</style>
+
+<div class="reports-container">
+
+    <div class="reports-heading">
+        <h2>📊 Business Reports</h2>
+        <p>View your grocery store's sales performance and business summary.</p>
+    </div>
+
+    <div class="report-cards">
+        <div class="report-card">
+            <h4>💰 Total Revenue</h4>
+            <h2>₹{{ "%.2f"|format(total_revenue) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h4>🧾 Total Bills</h4>
+            <h2>{{ total_bills }}</h2>
+        </div>
+
+        <div class="report-card">
+            <h4>📈 Average Bill</h4>
+            <h2>₹{{ "%.2f"|format(average_bill) }}</h2>
+        </div>
+    </div>
+
+    <!-- MONTHLY AND DAILY SALES -->
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>📅 Monthly Sales Analysis</h3>
+            <div class="chart-container">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>📈 Last 7 Days Sales</h3>
+            <div class="chart-container">
+                <canvas id="dailySalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP 10 PRODUCTS -->
+
+    <div class="report-section">
+        <h3>🏆 Top 10 Best-Selling Products</h3>
+        <div class="chart-container">
+            <canvas id="topProductsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CATEGORY-WISE SALES -->
+
+    <div class="report-section">
+        <h3>📦 Category-wise Sales Analysis</h3>
+
+        {% if category_labels %}
+        <div class="chart-container">
+            <canvas id="categorySalesChart"></canvas>
+        </div>
+        {% else %}
+        <p class="no-data">No category sales data available yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- SLOW MOVING PRODUCTS -->
+
+    <div class="report-section">
+        <h3>🐢 Slow-Moving Products</h3>
+
+        <div class="table-wrapper">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th>Current Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in slow_products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>{{ product.quantity_sold }}</td>
+                        <td>{{ product.stock_qty }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="no-data">
+                            No product information available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RECENT SALES -->
+
+    <div class="report-section">
+        <h3>Recent Sales Report</h3>
+
+        <a href="{{ url_for('download_sales_report') }}" class="download-btn">
+            ⬇ Download Sales Report (CSV)
+        </a>
+        <a href="{{ url_for('download_sales_pdf') }}" class="download-btn">
+    📄 Download Sales Report (PDF)
+</a>
+
+        <div class="table-wrapper">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>#{{ sale.sale_id }}</td>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.sale_time }}</td>
+                        <td>₹{{ "%.2f"|format(sale.total_amount) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="no-data">
+                            No sales records available yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const monthlyLabels = {{ monthly_labels | tojson }};
+const monthlyRevenue = {{ monthly_revenue | tojson }};
+
+const dailyLabels = {{ daily_labels | tojson }};
+const dailyRevenue = {{ daily_revenue | tojson }};
+
+const topProductLabels = {{ top_product_labels | tojson }};
+const topProductValues = {{ top_product_values | tojson }};
+
+const categoryLabels = {{ category_labels | tojson }};
+const categoryValues = {{ category_values | tojson }};
+
+// Monthly sales chart
+new Chart(document.getElementById("monthlySalesChart"), {
+    type: "bar",
+    data: {
+        labels: monthlyLabels,
+        datasets: [{
+            label: "Monthly Revenue (₹)",
+            data: monthlyRevenue,
+            backgroundColor: "#2e8b57",
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// Daily sales chart
+new Chart(document.getElementById("dailySalesChart"), {
+    type: "line",
+    data: {
+        labels: dailyLabels,
+        datasets: [{
+            label: "Daily Revenue (₹)",
+            data: dailyRevenue,
+            borderColor: "#176b45",
+            backgroundColor: "rgba(46,139,87,0.15)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// Top 10 products chart
+new Chart(document.getElementById("topProductsChart"), {
+    type: "bar",
+    data: {
+        labels: topProductLabels,
+        datasets: [{
+            label: "Quantity Sold",
+            data: topProductValues,
+            backgroundColor: "#2e8b57",
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: "y",
+        scales: {
+            x: {
+                beginAtZero: true,
+                ticks: { precision: 0 }
+            }
+        }
+    }
+});
+
+// Category sales chart
+const categoryCanvas = document.getElementById("categorySalesChart");
+
+if (categoryCanvas) {
+    new Chart(categoryCanvas, {
+        type: "doughnut",
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                label: "Category Revenue",
+                data: categoryValues,
+                backgroundColor: [
+                    "#2e8b57",
+                    "#8bc34a",
+                    "#ffc107",
+                    "#03a9f4",
+                    "#9c27b0",
+                    "#ff7043",
+                    "#607d8b",
+                    "#795548"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+</script>
+
+{% endblock %}

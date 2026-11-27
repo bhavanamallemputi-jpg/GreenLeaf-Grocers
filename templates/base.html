@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GreenLeaf Grocers</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f8f4;
+            color: #263b2b;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #176b45;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        header h2 {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            background: #ffffff;
+            color: #176b45;
+        }
+
+        main {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+            min-height: 75vh;
+        }
+
+        .flash-message {
+            background: #e0f4e7;
+            color: #176b45;
+            border-left: 5px solid #219653;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        /* Footer Styling */
+        .site-footer {
+            background: #145c38;
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+            margin-top: 40px;
+        }
+
+        .footer-content h3 {
+            color: white;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .footer-content p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #e0f4e7;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.25);
+            margin-top: 20px;
+            padding-top: 15px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                width: 100%;
+                gap: 5px;
+            }
+
+            nav a {
+                padding: 9px 10px;
+                font-size: 13px;
+            }
+
+            main {
+                width: 95%;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌿 GreenLeaf Grocers</h2>
+
+    {% if session.get('user_id') %}
+    <nav>
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('products') }}">Products</a>
+            <a href="{{ url_for('sales_history') }}">Sales History</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+        {% endif %}
+
+        <a href="{{ url_for('billing') }}">Billing</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+    {% endif %}
+</header>
+
+<main>
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <h3>🌿 GreenLeaf Grocers</h3>
+
+        <p>
+            Smart Inventory & Sales Management System
+        </p>
+
+        <p>
+            Manage products, monitor stock, track sales
+            and grow your business efficiently.
+        </p>
+
+        <div class="footer-bottom">
+            © 2026 GreenLeaf Grocers. All Rights Reserved.
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
