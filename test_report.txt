@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\Home\OneDrive\Desktop\greenleaf_grocers\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Home\OneDrive\Desktop\greenleaf_grocers
+collecting ... collected 5 items
+
+tests/test_app.py::test_home_page PASSED                                 [ 20%]
+tests/test_app.py::test_dashboard_requires_admin_login PASSED            [ 40%]
+tests/test_app.py::test_products_requires_admin_login PASSED             [ 60%]
+tests/test_app.py::test_reports_requires_admin_login PASSED              [ 80%]
+tests/test_app.py::test_unknown_page PASSED                              [100%]
+
+============================== 5 passed in 0.91s ==============================
